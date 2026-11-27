@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\AuthController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * A API do aluno. O prefixo `/api` e o grupo `web` (cookie, sessão e CSRF) vêm
+ * do bootstrap/app.php. `auth.session` derruba a sessão quando a senha da
+ * conta muda (aqui ou na loja).
+ */
+
+Route::controller(AuthController::class)->prefix('auth')->group(function (): void {
+    Route::post('/login', 'login')->middleware('throttle:6,1');
+    Route::post('/forgot-password', 'forgotPassword')->middleware('throttle:6,1');
+    Route::post('/reset-password', 'resetPassword')->middleware('throttle:6,1');
+
+    Route::middleware(['auth', 'auth.session'])->group(function (): void {
+        Route::post('/logout', 'logout');
+        Route::get('/me', 'me');
+    });
+});
