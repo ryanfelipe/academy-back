@@ -59,13 +59,15 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | O horário de Brasília, como o legado e o sistemb-back (Ryan, 2026-11-30,
+    | `docs/perguntas.md` P-027, resolvida): o banco é um só, e todos os apps
+    | gravam e leem a hora de Brasília. A API devolve com o `-03:00`. A sessão do
+    | banco acompanha (`config/database.php`). Os testes rodam em UTC
+    | (`APP_TIMEZONE` no `phpunit.xml`).
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
 
     /*
     |--------------------------------------------------------------------------

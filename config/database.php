@@ -59,6 +59,10 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // A sessão no horário de Brasília em qualquer servidor, como o sistemb-back
+            // (P-027): o NOW() do banco e a hora que o app grava ficam iguais. Fixo em
+            // -03:00 (sem horário de verão desde 2019): nem todo MySQL tem a tabela de fusos.
+            'timezone' => '-03:00',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
