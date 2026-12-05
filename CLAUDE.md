@@ -26,8 +26,9 @@ deste projeto.
   (Ryan, 2026-11-26). As rotas ficam no grupo `web` (cookie, sessão e CSRF),
   prefixo `/api`, e as que pedem login usam `auth` + `auth.session` (a sessão
   cai quando a senha da conta muda, aqui ou na loja).
-- O cookie é `academy_session`, no domínio pai do front e da API
-  (`SESSION_DOMAIN`), 30 dias sem uso. Não há rota para pegar o CSRF: o
+- O cookie é `academy_session`, preso ao endereço do front (`SESSION_DOMAIN`
+  vazio): a API fica no `/api` do próprio front (Ryan, 2026-12-05; no dev, o proxy
+  do Vite do academy-front; em produção, o nginx). 30 dias sem uso. Não há rota para pegar o CSRF: o
   `XSRF-TOKEN` vem em toda resposta.
 - **A conta é a da loja**, mas só entra quem tem matrícula `active` (no prazo
   ou vencida). A senha vai em minúsculas, como na loja (`CustomerPassword`), só
@@ -57,12 +58,12 @@ deste projeto.
 ## Comandos
 
 ```
-php artisan serve --host=127.0.0.1 --port=8002   # API em http://api.academy.e-bordados.test:8002
+php artisan serve --host=127.0.0.1 --port=8002   # o front chama em http://academy.e-bordados.test:5179/api
 vendor/bin/pest
 vendor/bin/pint --dirty --format agent           # depois de editar PHP
 ```
 
-No dev, o `/etc/hosts` precisa de `127.0.0.1 academy.e-bordados.test api.academy.e-bordados.test`.
+No dev, o `/etc/hosts` precisa de `127.0.0.1 academy.e-bordados.test`.
 
 ## Fora
 
