@@ -22,12 +22,6 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
-    'ses' => [
-        'key' => env('AWS_ACCESS_KEY_ID'),
-        'secret' => env('AWS_SECRET_ACCESS_KEY'),
-        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-    ],
-
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
@@ -35,11 +29,11 @@ return [
         ],
     ],
 
-    // O endereço público do bucket de imagens da loja (o `AWS_URL` do
-    // store-back): a foto do aluno é a mesma da conta da loja
+    // O endereço público do bucket de imagens da loja (o
+    // `STORAGE_IMAGES_URL`, o mesmo do store-back): a foto do aluno é a mesma da conta da loja
     // (`users.avatar_path`). Sem ele, a API devolve a foto como `null`.
     'store_images' => [
-        'url' => env('STORE_IMAGES_URL'),
+        'url' => env('STORAGE_IMAGES_URL'),
     ],
 
 ];
