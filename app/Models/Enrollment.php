@@ -22,7 +22,11 @@ use Illuminate\Support\Carbon;
  * @property int $course_id
  * @property EnrollmentStatus $status
  * @property Carbon $expires_at
+ * @property string|null $certificate_code o código do certificado, dado pela equipe na administração
+ * @property Carbon|null $certificate_issued_at
+ * @property Carbon|null $certificate_printed_at a primeira impressão: a data que sai no certificado
  * @property-read Course $course
+ * @property-read User $user
  */
 class Enrollment extends Model
 {

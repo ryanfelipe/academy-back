@@ -22,6 +22,14 @@ RUN composer dump-autoload --optimize --no-dev
 
 # ---------- 2) runtime (serversideup/php) ----------
 FROM serversideup/php:8.4-fpm-nginx AS runtime
+
+# gd (com FreeType e JPEG): o PDF do certificado é a imagem do legado com o nome, a
+# data, o código e o QR escritos por cima (CertificatePdfService, 2026-12-07). A
+# imagem não traz a extensão.
+USER root
+RUN install-php-extensions gd
+USER www-data
+
 COPY --chown=www-data:www-data . /var/www/html
 COPY --chown=www-data:www-data --from=vendor /app/vendor /var/www/html/vendor
 

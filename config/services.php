@@ -49,4 +49,9 @@ return [
         'api_secret' => env('VDOCIPHER_API_SECRET'),
     ],
 
+    // O endereço do academy-front do mesmo ambiente (`docs/dominios.md` da raiz): vai
+    // no QR do certificado, que leva à página pública de verificação. O padrão é o do
+    // local (o mesmo nome do sistemb-back, que o usa no link de login).
+    'academy_url' => env('ACADEMY_URL', 'http://academy.e-bordados.test:5179'),
+
 ];

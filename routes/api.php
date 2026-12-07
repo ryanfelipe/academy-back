@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
@@ -24,6 +25,16 @@ Route::controller(AuthController::class)->prefix('auth')->group(function (): voi
     Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::post('/logout', 'logout');
         Route::get('/me', 'me');
+    });
+});
+
+Route::controller(CertificateController::class)->prefix('certificates')->group(function (): void {
+    // A verificação pública do certificado (o QR do PDF leva a ela): sem login, com limite de tentativas.
+    Route::get('/{code}', 'show')->middleware('throttle:20,1');
+
+    Route::middleware(['auth', 'auth.session'])->group(function (): void {
+        Route::get('/', 'index');
+        Route::get('/{code}/pdf', 'downloadPdf');
     });
 });
 
