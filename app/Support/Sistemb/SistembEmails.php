@@ -27,13 +27,13 @@ final class SistembEmails
     private const CONNECTION = 'database';
 
     /**
-     * Link do esqueci a senha do Academy. O sistemb monta o link com o
-     * endereço do academy-front (`/reset-password/{token}?email=`). O contexto
-     * `ACADEMY_PASSWORD_RESET` é pedido ao admin (`docs/academy-aluno-back.md`).
+     * Link do esqueci a senha: o mesmo e-mail da loja (`PASSWORD_RESET`, Ryan,
+     * 2026-12-07). O sistemb monta o link com o endereço do front da loja da
+     * conta, e a senha nova se cria lá.
      */
-    public function academyPasswordReset(User $user, string $token): void
+    public function passwordReset(User $user, string $token): void
     {
-        $this->queue('ACADEMY_PASSWORD_RESET', $user->id, [
+        $this->queue('PASSWORD_RESET', $user->id, [
             'token' => $token,
             'expires_in_minutes' => (int) config('auth.passwords.users.expire'),
         ]);

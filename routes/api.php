@@ -16,7 +16,6 @@ Route::controller(AuthController::class)->prefix('auth')->group(function (): voi
     // O link de login da administração: troca o código de uso único pela sessão.
     Route::post('/login-link', 'loginWithLink')->middleware('throttle:6,1');
     Route::post('/forgot-password', 'forgotPassword')->middleware('throttle:6,1');
-    Route::post('/reset-password', 'resetPassword')->middleware('throttle:6,1');
 
     Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::post('/logout', 'logout');

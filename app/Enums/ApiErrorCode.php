@@ -32,7 +32,6 @@ enum ApiErrorCode: string
     case InvalidCredentials = 'INVALID_CREDENTIALS';
     case LoginLinkInvalid = 'LOGIN_LINK_INVALID';
     case NoActiveEnrollment = 'NO_ACTIVE_ENROLLMENT';
-    case PasswordResetLinkInvalid = 'PASSWORD_RESET_LINK_INVALID';
 
     public function status(): int
     {
@@ -42,7 +41,6 @@ enum ApiErrorCode: string
             self::Forbidden, self::NoActiveEnrollment => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
-            self::PasswordResetLinkInvalid => 410,
             self::CsrfTokenMismatch => 419,
             self::ValidationFailed => 422,
             self::TooManyRequests => 429,
@@ -82,7 +80,6 @@ enum ApiErrorCode: string
             self::InvalidCredentials => 'Invalid email or password.',
             self::LoginLinkInvalid => 'This login link is invalid, expired or already used.',
             self::NoActiveEnrollment => 'Only students with an active enrollment can sign in.',
-            self::PasswordResetLinkInvalid => 'This password reset link is invalid or has expired.',
         };
     }
 }

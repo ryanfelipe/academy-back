@@ -75,18 +75,4 @@ final class AuthController extends Controller
 
         return new DoneResource;
     }
-
-    /** Senha nova pelo link do e-mail (token + e-mail). Link que não vale: 410. */
-    public function resetPassword(Request $request): DoneResource
-    {
-        $data = $request->validate([
-            'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
-        ]);
-
-        $this->passwordReset->reset($data['email'], $data['token'], $data['password']);
-
-        return new DoneResource;
-    }
 }
