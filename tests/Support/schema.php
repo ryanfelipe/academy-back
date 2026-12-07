@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\EnrollmentStatus;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
@@ -166,4 +167,116 @@ function insertLoginLink(User $account, array $attributes = []): string
     ]);
 
     return $code;
+}
+
+/** Os cursos do Academy (a tabela é do sistemb-back). */
+function createCoursesTable(): void
+{
+    Schema::create('academy_courses', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->string('slug')->unique();
+        $table->text('description')->nullable();
+        $table->string('instructor_name')->nullable();
+        $table->string('thumbnail')->nullable();
+        $table->string('card_image')->nullable();
+        $table->string('enrollment_url')->nullable();
+        $table->string('renewal_url')->nullable();
+        $table->boolean('show_in_showcase')->default(true);
+        $table->boolean('is_active')->default(true);
+        $table->boolean('sequential_release')->default(false);
+        $table->unsignedTinyInteger('min_module_progress')->nullable();
+        $table->unsignedTinyInteger('certificate_min_progress')->nullable();
+        $table->timestamps();
+        $table->softDeletes();
+    });
+}
+
+/** Os módulos e as aulas dos cursos (as tabelas são do sistemb-back). */
+function createModulesAndLessonsTables(): void
+{
+    Schema::create('academy_modules', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('course_id');
+        $table->string('name');
+        $table->unsignedSmallInteger('position')->default(0);
+        $table->timestamps();
+        $table->softDeletes();
+    });
+
+    Schema::create('academy_lessons', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('module_id');
+        $table->string('name');
+        $table->unsignedSmallInteger('position')->default(0);
+        $table->string('streaming_type')->default('VDO');
+        $table->string('video_id')->default('');
+        $table->unsignedInteger('duration_seconds')->default(0);
+        $table->boolean('has_challenge')->default(false);
+        $table->text('description')->nullable();
+        $table->timestamps();
+        $table->softDeletes();
+    });
+}
+
+/** O progresso do aluno no curso (a tabela é do sistemb-back). */
+function createCourseProgressTable(): void
+{
+    Schema::create('academy_course_progress', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('user_id');
+        $table->unsignedBigInteger('course_id');
+        $table->unsignedTinyInteger('progress_percent')->default(0);
+        $table->timestamps();
+        $table->unique(['user_id', 'course_id']);
+    });
+}
+
+/** Os parceiros da página inicial (a tabela é do sistemb-back). */
+function createPartnersTable(): void
+{
+    Schema::create('academy_partners', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->string('image_path');
+        $table->string('link_url')->nullable();
+        $table->unsignedSmallInteger('position')->default(0);
+        $table->boolean('is_active')->default(true);
+        $table->timestamps();
+    });
+}
+
+/**
+ * Um curso; por padrão ativo e na vitrine.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function makeCourse(array $attributes = []): Course
+{
+    $slug = $attributes['slug'] ?? 'curso-'.uniqid();
+
+    return Course::query()->forceCreate([
+        'name' => 'Curso '.$slug,
+        'slug' => $slug,
+        'card_image' => $slug.'.png',
+        'enrollment_url' => 'https://loja.test/venda/'.$slug,
+        'renewal_url' => 'https://loja.test/renovar/'.$slug,
+        ...$attributes,
+    ]);
+}
+
+/** Um módulo com aulas da duração dada (segundos); devolve o id do módulo. */
+function addModuleWithLessons(Course $course, array $durations, bool $moduleDeleted = false): int
+{
+    $moduleId = DB::table('academy_modules')->insertGetId([
+        'course_id' => $course->id,
+        'name' => 'Módulo',
+        'deleted_at' => $moduleDeleted ? now() : null,
+    ]);
+
+    foreach ($durations as $seconds) {
+        DB::table('academy_lessons')->insert(['module_id' => $moduleId, 'name' => 'Aula', 'duration_seconds' => $seconds]);
+    }
+
+    return $moduleId;
 }

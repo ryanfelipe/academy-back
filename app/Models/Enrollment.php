@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property int $course_id
  * @property EnrollmentStatus $status
  * @property Carbon $expires_at
+ * @property-read Course $course
  */
 class Enrollment extends Model
 {
@@ -45,5 +46,11 @@ class Enrollment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<Course, $this> */
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
     }
 }

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,5 +22,15 @@ Route::controller(AuthController::class)->prefix('auth')->group(function (): voi
     Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::post('/logout', 'logout');
         Route::get('/me', 'me');
+    });
+});
+
+Route::middleware(['auth', 'auth.session'])->group(function (): void {
+    Route::controller(HomeController::class)->prefix('home')->group(function (): void {
+        Route::get('/', 'show');
+    });
+
+    Route::controller(CourseController::class)->prefix('courses')->group(function (): void {
+        Route::get('/', 'index');
     });
 });

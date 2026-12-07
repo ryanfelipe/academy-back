@@ -36,4 +36,11 @@ return [
         'url' => env('STORAGE_IMAGES_URL'),
     ],
 
+    // O endereço público do bucket do Academy (`academy-public`): as imagens dos
+    // cursos, as fotos dos parceiros e o vídeo da página inicial. Sem ele, a API
+    // devolve esses endereços como `null`.
+    'academy_public' => [
+        'url' => env('STORAGE_ACADEMY_PUBLIC_URL'),
+    ],
+
 ];
