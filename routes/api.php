@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LessonController;
@@ -42,5 +43,13 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::put('/rating', 'rate');
         Route::put('/note', 'saveNote');
         Route::get('/materials/{materialId}', 'downloadMaterial')->whereNumber('materialId');
+    });
+
+    // Os desafios do aluno na aula com desafio
+    Route::controller(ChallengeController::class)->prefix('courses/{slug}/lessons/{lessonId}/challenges')->whereNumber('lessonId')->group(function (): void {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::delete('/{challengeId}', 'destroy')->whereNumber('challengeId');
+        Route::get('/{challengeId}/files/{kind}', 'downloadFile')->whereNumber('challengeId')->whereIn('kind', ['submission', 'preview', 'response']);
     });
 });

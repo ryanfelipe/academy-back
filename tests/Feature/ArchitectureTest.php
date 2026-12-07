@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\LessonController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -45,6 +46,7 @@ function routesWithoutResource(): array
 {
     return [
         LessonController::class.'@downloadMaterial' => 'entrega o arquivo do material da aula, lido do bucket privado, não JSON (Ryan, 2026-12-07)',
+        ChallengeController::class.'@downloadFile' => 'entrega o arquivo do desafio (o enviado, a prévia ou o revisado), lido do bucket privado, não JSON (Ryan, 2026-12-07)',
     ];
 }
 

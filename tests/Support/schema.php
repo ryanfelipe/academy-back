@@ -350,6 +350,30 @@ function createCourseContentSchema(): void
     createCourseProgressTable();
     createLessonStudentTables();
     createLessonContentTables();
+    createChallengesTable();
+}
+
+/** `academy_challenges`, com as colunas da tabela do sistemb-back. */
+function createChallengesTable(): void
+{
+    Schema::create('academy_challenges', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('lesson_id');
+        $table->unsignedBigInteger('user_id');
+        $table->string('original_name');
+        $table->string('file_path');
+        $table->string('preview_path')->nullable();
+        $table->string('extension', 16);
+        $table->text('submission_notes')->nullable();
+        $table->string('status')->default('pending');
+        $table->text('staff_notes')->nullable();
+        $table->unsignedTinyInteger('grade')->nullable();
+        $table->string('response_file')->nullable();
+        $table->string('response_video')->nullable();
+        $table->unsignedBigInteger('reviewed_by')->nullable();
+        $table->timestamp('reviewed_at')->nullable();
+        $table->timestamps();
+    });
 }
 
 /**
