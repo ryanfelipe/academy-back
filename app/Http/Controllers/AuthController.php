@@ -34,6 +34,22 @@ final class AuthController extends Controller
         return new StudentResource($student);
     }
 
+    /**
+     * Login pelo link de login da administração: troca o código de uso único pela
+     * sessão do aluno, como o login. Link que não vale: 401 `LOGIN_LINK_INVALID`.
+     */
+    public function loginWithLink(Request $request): StudentResource
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string'],
+        ]);
+
+        $student = $this->auth->loginWithLink($data['code']);
+        $request->session()->regenerate();
+
+        return new StudentResource($student);
+    }
+
     public function logout(Request $request): DoneResource
     {
         $this->auth->logout();

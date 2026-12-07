@@ -30,6 +30,7 @@ enum ApiErrorCode: string
     // De negócio — lançados como `ApiException`. Acrescente os do projeto aqui,
     // com o status e a mensagem nos dois `match`.
     case InvalidCredentials = 'INVALID_CREDENTIALS';
+    case LoginLinkInvalid = 'LOGIN_LINK_INVALID';
     case NoActiveEnrollment = 'NO_ACTIVE_ENROLLMENT';
     case PasswordResetLinkInvalid = 'PASSWORD_RESET_LINK_INVALID';
 
@@ -37,7 +38,7 @@ enum ApiErrorCode: string
     {
         return match ($this) {
             self::HttpError => 400,
-            self::Unauthenticated, self::InvalidCredentials => 401,
+            self::Unauthenticated, self::InvalidCredentials, self::LoginLinkInvalid => 401,
             self::Forbidden, self::NoActiveEnrollment => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
@@ -79,6 +80,7 @@ enum ApiErrorCode: string
             self::HttpError => 'Request error.',
             self::InternalError => 'Internal error. Try again.',
             self::InvalidCredentials => 'Invalid email or password.',
+            self::LoginLinkInvalid => 'This login link is invalid, expired or already used.',
             self::NoActiveEnrollment => 'Only students with an active enrollment can sign in.',
             self::PasswordResetLinkInvalid => 'This password reset link is invalid or has expired.',
         };

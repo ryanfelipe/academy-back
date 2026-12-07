@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::controller(AuthController::class)->prefix('auth')->group(function (): void {
     Route::post('/login', 'login')->middleware('throttle:6,1');
+    // O link de login da administração: troca o código de uso único pela sessão.
+    Route::post('/login-link', 'loginWithLink')->middleware('throttle:6,1');
     Route::post('/forgot-password', 'forgotPassword')->middleware('throttle:6,1');
     Route::post('/reset-password', 'resetPassword')->middleware('throttle:6,1');
 

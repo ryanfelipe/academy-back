@@ -6,6 +6,7 @@ use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
@@ -71,6 +72,22 @@ function createEnrollmentsTable(): void
         $table->dateTime('certificate_printed_at')->nullable();
         $table->timestamps();
         $table->unique(['user_id', 'course_id']);
+    });
+}
+
+/** Os links de login: a tabela é do sistemb-back, que cria os códigos; aqui só se troca. */
+function createLoginLinksTable(): void
+{
+    Schema::create('login_links', function (Blueprint $table): void {
+        $table->id();
+        $table->char('code_hash', 64)->unique();
+        $table->unsignedBigInteger('user_id');
+        $table->unsignedBigInteger('created_by_user_id')->nullable();
+        $table->string('destination', 20);
+        $table->unsignedBigInteger('site_id')->nullable();
+        $table->timestamp('expires_at');
+        $table->timestamp('used_at')->nullable();
+        $table->timestamps();
     });
 }
 
@@ -142,4 +159,27 @@ function enroll(User $user, EnrollmentStatus $status = EnrollmentStatus::Active,
         'enrolled_at' => now()->subYear(),
         'expires_at' => $expiresAt ?? now()->addYear(),
     ]);
+}
+
+/**
+ * Um link de login do Academy que vale por um minuto, como o sistemb-back cria;
+ * devolve o código em texto.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function insertLoginLink(User $account, array $attributes = []): string
+{
+    $code = 'codigo-'.bin2hex(random_bytes(16));
+
+    DB::table('login_links')->insert([
+        'code_hash' => hash('sha256', $code),
+        'user_id' => $account->id,
+        'destination' => 'academy',
+        'expires_at' => now()->addMinute(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$attributes,
+    ]);
+
+    return $code;
 }
