@@ -27,9 +27,12 @@ COPY --chown=www-data:www-data --from=vendor /app/vendor /var/www/html/vendor
 
 # Defaults de staging; sobrescreva no Dokploy quando precisar.
 #   AUTORUN_LARAVEL_MIGRATION=false: nunca migra (as tabelas são do sistemb-back).
+#   AUTORUN_LARAVEL_VIEW_CACHE=false: API sem views (não há resources/views), e o
+#     `view:cache` do boot falharia e derrubaria o container.
 #   SSL_MODE=off: o TLS termina no Traefik, não no container.
 ENV AUTORUN_ENABLED=true \
     AUTORUN_LARAVEL_MIGRATION=false \
+    AUTORUN_LARAVEL_VIEW_CACHE=false \
     PHP_OPCACHE_ENABLE=1 \
     SSL_MODE=off
 
