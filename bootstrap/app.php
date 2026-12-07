@@ -9,6 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +36,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // API sem página de login: rota com `auth` sem login dá 401, não 500
         // "Route [login] not defined".
         $middleware->redirectGuestsTo(fn (): ?string => null);
+
+        // Sem CORS (Ryan, 2026-12-05): o academy-front chama a API no `/api` do
+        // próprio endereço, então nenhum navegador chama de outra origem. Sem o
+        // HandleCors, a resposta não sai com `Access-Control-Allow-*`.
+        $middleware->remove(HandleCors::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API pura: toda exceção renderiza JSON, mesmo com Accept: text/html.
