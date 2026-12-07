@@ -21,6 +21,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $renewal_url a página de renovação
  * @property bool $is_active
  * @property bool $show_in_showcase
+ * @property string|null $instructor_name
+ * @property string|null $description
+ * @property bool $sequential_release o próximo módulo só abre com `min_module_progress` no anterior
+ * @property int|null $min_module_progress
  */
 class Course extends Model
 {
@@ -35,7 +39,14 @@ class Course extends Model
             'is_active' => 'boolean',
             'show_in_showcase' => 'boolean',
             'sequential_release' => 'boolean',
+            'min_module_progress' => 'integer',
         ];
+    }
+
+    /** Os módulos, em ordem (módulo apagado fica de fora). @return HasMany<Module, $this> */
+    public function modules(): HasMany
+    {
+        return $this->hasMany(Module::class)->orderBy('position')->orderBy('id');
     }
 
     /** @return HasMany<Enrollment, $this> */

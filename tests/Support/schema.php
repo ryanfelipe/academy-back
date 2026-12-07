@@ -280,3 +280,101 @@ function addModuleWithLessons(Course $course, array $durations, bool $moduleDele
 
     return $moduleId;
 }
+
+/** O que o aluno grava na aula: progresso, avaliação e anotação (as tabelas são do sistemb-back). */
+function createLessonStudentTables(): void
+{
+    Schema::create('academy_lesson_progress', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('user_id');
+        $table->unsignedBigInteger('lesson_id');
+        $table->unsignedBigInteger('course_id');
+        $table->json('watched_buckets')->nullable();
+        $table->unsignedSmallInteger('watched_buckets_count')->default(0);
+        $table->boolean('is_completed')->default(false);
+        $table->unsignedInteger('last_position_seconds')->default(0);
+        $table->timestamp('last_viewed_at')->nullable();
+        $table->timestamps();
+        $table->unique(['user_id', 'lesson_id']);
+    });
+
+    Schema::create('academy_lesson_ratings', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('user_id');
+        $table->unsignedBigInteger('lesson_id');
+        $table->unsignedTinyInteger('rating');
+        $table->timestamps();
+        $table->unique(['user_id', 'lesson_id']);
+    });
+
+    Schema::create('academy_lesson_notes', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('user_id');
+        $table->unsignedBigInteger('lesson_id');
+        $table->text('content');
+        $table->timestamps();
+        $table->unique(['user_id', 'lesson_id']);
+    });
+}
+
+/** Os materiais e os tópicos das aulas (as tabelas são do sistemb-back). */
+function createLessonContentTables(): void
+{
+    Schema::create('academy_lesson_materials', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('lesson_id');
+        $table->string('name');
+        $table->string('file_url');
+        $table->unsignedSmallInteger('position')->default(0);
+        $table->timestamps();
+        $table->softDeletes();
+    });
+
+    Schema::create('academy_lesson_topics', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('lesson_id');
+        $table->string('title');
+        $table->unsignedInteger('time_seconds')->nullable();
+        $table->unsignedSmallInteger('position')->default(0);
+        $table->timestamps();
+    });
+}
+
+/** Todas as tabelas da página do curso e da aula. */
+function createCourseContentSchema(): void
+{
+    createUsersTable();
+    createEnrollmentsTable();
+    createCoursesTable();
+    createModulesAndLessonsTables();
+    createCourseProgressTable();
+    createLessonStudentTables();
+    createLessonContentTables();
+}
+
+/**
+ * Uma aula num módulo novo ou dado, com os atributos dados; devolve o id da aula.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function addLesson(int $moduleId, array $attributes = []): int
+{
+    return DB::table('academy_lessons')->insertGetId([
+        'module_id' => $moduleId,
+        'name' => 'Aula',
+        'streaming_type' => 'VIMEO',
+        'video_id' => '123456',
+        'duration_seconds' => 600,
+        ...$attributes,
+    ]);
+}
+
+/**
+ * Um módulo do curso; devolve o id.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function addModule(Course $course, array $attributes = []): int
+{
+    return DB::table('academy_modules')->insertGetId(['course_id' => $course->id, 'name' => 'Módulo', ...$attributes]);
+}

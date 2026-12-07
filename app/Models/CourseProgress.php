@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $course_id
  * @property int $progress_percent
  */
+#[Fillable(['user_id', 'course_id', 'progress_percent'])]
 class CourseProgress extends Model
 {
     protected $table = 'academy_course_progress';

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LessonController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,5 +33,14 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
 
     Route::controller(CourseController::class)->prefix('courses')->group(function (): void {
         Route::get('/', 'index');
+        Route::get('/{slug}', 'show');
+    });
+
+    Route::controller(LessonController::class)->prefix('courses/{slug}/lessons/{lessonId}')->whereNumber('lessonId')->group(function (): void {
+        Route::get('/', 'show');
+        Route::put('/progress', 'saveProgress');
+        Route::put('/rating', 'rate');
+        Route::put('/note', 'saveNote');
+        Route::get('/materials/{materialId}', 'downloadMaterial')->whereNumber('materialId');
     });
 });

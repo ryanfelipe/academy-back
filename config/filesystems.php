@@ -47,6 +47,21 @@ return [
             'report' => false,
         ],
 
+        // O bucket privado do Academy (`docs/storage.md` da raiz, "Academy"): os
+        // materiais das aulas (`materials/`), que o aluno baixa pela API. Em
+        // produção o storage só atende na rede privada: o download passa por aqui.
+        'academy' => [
+            'driver' => 's3',
+            'key' => env('STORAGE_ACCESS_KEY'),
+            'secret' => env('STORAGE_SECRET_KEY'),
+            'region' => 'us-east-1',
+            'bucket' => env('STORAGE_ACADEMY_BUCKET'),
+            'endpoint' => env('STORAGE_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

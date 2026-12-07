@@ -43,4 +43,10 @@ return [
         'url' => env('STORAGE_ACADEMY_PUBLIC_URL'),
     ],
 
+    // O VdoCipher das aulas (o mesmo segredo do sistemb-back): o código de acesso
+    // de cada vídeo, pedido na hora em que o aluno abre a aula.
+    'vdocipher' => [
+        'api_secret' => env('VDOCIPHER_API_SECRET'),
+    ],
+
 ];

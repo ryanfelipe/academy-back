@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\LessonController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -43,7 +44,7 @@ function approvedExceptions(): array
 function routesWithoutResource(): array
 {
     return [
-        // SomeController::class.'@download' => 'entrega o arquivo, não JSON',
+        LessonController::class.'@downloadMaterial' => 'entrega o arquivo do material da aula, lido do bucket privado, não JSON (Ryan, 2026-12-07)',
     ];
 }
 

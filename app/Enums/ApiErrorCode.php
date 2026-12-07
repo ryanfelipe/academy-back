@@ -32,13 +32,15 @@ enum ApiErrorCode: string
     case InvalidCredentials = 'INVALID_CREDENTIALS';
     case LoginLinkInvalid = 'LOGIN_LINK_INVALID';
     case NoActiveEnrollment = 'NO_ACTIVE_ENROLLMENT';
+    case EnrollmentExpired = 'ENROLLMENT_EXPIRED';
+    case LessonLocked = 'LESSON_LOCKED';
 
     public function status(): int
     {
         return match ($this) {
             self::HttpError => 400,
             self::Unauthenticated, self::InvalidCredentials, self::LoginLinkInvalid => 401,
-            self::Forbidden, self::NoActiveEnrollment => 403,
+            self::Forbidden, self::NoActiveEnrollment, self::EnrollmentExpired, self::LessonLocked => 403,
             self::NotFound => 404,
             self::MethodNotAllowed => 405,
             self::CsrfTokenMismatch => 419,
@@ -80,6 +82,8 @@ enum ApiErrorCode: string
             self::InvalidCredentials => 'Invalid email or password.',
             self::LoginLinkInvalid => 'This login link is invalid, expired or already used.',
             self::NoActiveEnrollment => 'Only students with an active enrollment can sign in.',
+            self::EnrollmentExpired => 'Your access to this course has expired.',
+            self::LessonLocked => 'This lesson unlocks after you finish the previous module.',
         };
     }
 }
