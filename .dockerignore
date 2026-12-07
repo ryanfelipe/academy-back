@@ -1,0 +1,30 @@
+# Controle de versão / CI
+.git
+.gitignore
+.github
+
+# Dependências reconstruídas no build
+node_modules
+vendor
+
+# Segredos — NUNCA vão pra imagem (env vem do Dokploy)
+.env
+.env.*
+
+# Runtime do Laravel (recriado em disco/volume)
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+
+# Testes / ferramentas de dev
+tests
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
+
+# O próprio Docker + docs
+Dockerfile
+.dockerignore
+README.md

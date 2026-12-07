@@ -65,6 +65,16 @@ vendor/bin/pint --dirty --format agent           # depois de editar PHP
 
 No dev, o `/etc/hosts` precisa de `127.0.0.1 academy.e-bordados.test`.
 
+## Deploy (2026-12-07)
+
+- **GitHub:** `ryanfelipe/academy-back`. O trabalho fica no `main`; o push no `dev`
+  publica no staging (`dev-academy.e-bordados.net/api`, app `academy-back` do
+  Dokploy). Para publicar o que está no `main`: `git push origin main:dev`.
+- **Imagem:** `Dockerfile` na receita do sistemb-back (serversideup/php 8.4,
+  porta 8080), **com `AUTORUN_LARAVEL_MIGRATION=false`**: daqui nunca se migra.
+- **Sem worker:** o academy-back só põe e-mail na fila `emails`, que o worker do
+  sistemb-back atende. Job próprio, quando houver, pede um worker para a fila dele.
+
 ## Fora
 
 - **Laravel Boost:** não instalar (o esqueleto do Laravel pede; não é do padrão).

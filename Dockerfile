@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1
+#
+# academy-back — imagem de staging/produção (Laravel 13, PHP 8.4). A mesma receita do
+# sistemb-back, sem o que é só de lá (intl, pyembroidery).
+#
+# PHP 8.4: o composer.lock foi resolvido nele, e o runtime tem que casar, senão o
+# platform_check.php mata o boot.
+#
+# Base: serversideup/php (nginx + php-fpm + s6-overlay), HTTP em :8080.
+#
+# SEM migration no boot: o academy-back não tem migration própria. As tabelas são
+# do sistemb-back, que migra o banco compartilhado (CLAUDE.md, "O banco é o de todos").
+
+# ---------- 1) vendor (Composer, no mesmo PHP do runtime) ----------
+FROM serversideup/php:8.4-cli AS vendor
+USER root
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
+COPY . .
+RUN composer dump-autoload --optimize --no-dev
+
+# ---------- 2) runtime (serversideup/php) ----------
+FROM serversideup/php:8.4-fpm-nginx AS runtime
+COPY --chown=www-data:www-data . /var/www/html
+COPY --chown=www-data:www-data --from=vendor /app/vendor /var/www/html/vendor
+
+# Defaults de staging; sobrescreva no Dokploy quando precisar.
+#   AUTORUN_LARAVEL_MIGRATION=false: nunca migra (as tabelas são do sistemb-back).
+#   SSL_MODE=off: o TLS termina no Traefik, não no container.
+ENV AUTORUN_ENABLED=true \
+    AUTORUN_LARAVEL_MIGRATION=false \
+    PHP_OPCACHE_ENABLE=1 \
+    SSL_MODE=off
+
+EXPOSE 8080
