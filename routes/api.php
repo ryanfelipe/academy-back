@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LessonController;
 use Illuminate\Support\Facades\Route;
@@ -62,5 +64,18 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::post('/', 'store');
         Route::delete('/{challengeId}', 'destroy')->whereNumber('challengeId');
         Route::get('/{challengeId}/files/{kind}', 'downloadFile')->whereNumber('challengeId')->whereIn('kind', ['submission', 'preview', 'response']);
+    });
+
+    Route::controller(AccountController::class)->prefix('account')->group(function (): void {
+        Route::get('/', 'show');
+        Route::put('/', 'update');
+        Route::post('/avatar', 'updateAvatar');
+        Route::delete('/avatar', 'removeAvatar');
+    });
+
+    // O Pedir Suporte da aula e o Fale Conosco
+    Route::controller(HelpController::class)->group(function (): void {
+        Route::post('/courses/{slug}/lessons/{lessonId}/support', 'requestSupport')->whereNumber('lessonId');
+        Route::post('/contact', 'contact');
     });
 });

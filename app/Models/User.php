@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -16,9 +17,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $cpf
+ * @property string|null $phone
  * @property string|null $avatar_path
  * @property string|null $password
  */
+#[Fillable(['name', 'cpf', 'phone', 'avatar_path'])]
 #[Hidden(['password', 'legacy_password', 'remember_token'])]
 class User extends Authenticatable
 {

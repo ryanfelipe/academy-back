@@ -62,6 +62,21 @@ return [
             'report' => false,
         ],
 
+        // O bucket das imagens da loja (`STORAGE_IMAGES_BUCKET`, o mesmo do
+        // store-back): a foto da conta, que é uma só para loja e Academy, em
+        // `avatars/{conta}/` (o mesmo lugar e o mesmo formato da loja).
+        'images' => [
+            'driver' => 's3',
+            'key' => env('STORAGE_ACCESS_KEY'),
+            'secret' => env('STORAGE_SECRET_KEY'),
+            'region' => 'us-east-1',
+            'bucket' => env('STORAGE_IMAGES_BUCKET'),
+            'endpoint' => env('STORAGE_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

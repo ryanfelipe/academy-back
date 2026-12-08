@@ -376,6 +376,20 @@ function createChallengesTable(): void
     });
 }
 
+/** `academy_support_requests`, com as colunas da tabela do sistemb-back. */
+function createSupportRequestsTable(): void
+{
+    Schema::create('academy_support_requests', function (Blueprint $table): void {
+        $table->id();
+        $table->foreignId('user_id');
+        $table->foreignId('course_id');
+        $table->foreignId('lesson_id');
+        $table->text('message');
+        $table->string('attachment')->nullable();
+        $table->timestamps();
+    });
+}
+
 /**
  * Uma aula num módulo novo ou dado, com os atributos dados; devolve o id da aula.
  *
