@@ -28,6 +28,10 @@ FROM serversideup/php:8.4-fpm-nginx AS runtime
 # imagem não traz a extensão.
 USER root
 RUN install-php-extensions gd
+
+# exif: a foto de perfil é regravada a 350 px, sem o EXIF, com a orientação da
+# câmera aplicada antes (Account/AccountService, 2026-12-09).
+RUN install-php-extensions exif
 USER www-data
 
 COPY --chown=www-data:www-data . /var/www/html

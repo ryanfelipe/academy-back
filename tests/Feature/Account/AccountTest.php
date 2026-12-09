@@ -81,9 +81,43 @@ it('troca a foto: a nova vai para avatars/{conta}/ e a anterior sai', function (
 
     $path = $this->student->refresh()->avatar_path;
     $response->assertOk()->assertJsonPath('data.avatar_url', "https://img.test/{$path}");
-    expect($path)->toMatch("#^avatars/{$this->student->id}/[0-9a-f-]{36}\\.png$#");
+    expect($path)->toMatch("#^avatars/{$this->student->id}/[0-9a-f-]{36}\\.jpg$#");
     Storage::disk('images')->assertExists($path);
     Storage::disk('images')->assertMissing('avatars/antiga.jpg');
+});
+
+it('reduz a 350 px no lado maior, em JPEG, sem aumentar a pequena', function (): void {
+    $this->actingAs($this->student)->post('/api/account/avatar', ['avatar' => UploadedFile::fake()->image('recorte.png', 512, 512)], ['Accept' => 'application/json'])->assertOk();
+    $cropped = getimagesizefromstring(Storage::disk('images')->get($this->student->refresh()->avatar_path));
+    $this->actingAs($this->student)->post('/api/account/avatar', ['avatar' => UploadedFile::fake()->image('pequena.jpg', 120, 80)], ['Accept' => 'application/json'])->assertOk();
+    $small = getimagesizefromstring(Storage::disk('images')->get($this->student->refresh()->avatar_path));
+
+    expect([$cropped[0], $cropped[1], $cropped['mime']])->toBe([350, 350, 'image/jpeg'])
+        ->and([$small[0], $small[1]])->toBe([120, 80]);
+});
+
+it('aplica a orientação do EXIF e grava sem EXIF', function (): void {
+    // Foto deitada (400×200) com Orientation = 6: a câmera manda girar 90° no sentido horário.
+    $jpeg = UploadedFile::fake()->image('celular.jpg', 400, 200)->getContent();
+    $exif = "Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+    $withExif = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+    $file = UploadedFile::fake()->createWithContent('celular.jpg', $withExif);
+    expect(exif_read_data($file->getRealPath())['Orientation'])->toBe(6);
+
+    $this->actingAs($this->student)->post('/api/account/avatar', ['avatar' => $file], ['Accept' => 'application/json'])->assertOk();
+    $saved = Storage::disk('images')->get($this->student->refresh()->avatar_path);
+
+    expect(array_slice(getimagesizefromstring($saved), 0, 2))->toBe([175, 350])
+        ->and($saved)->not->toContain('Exif');
+});
+
+it('arquivo que passa como imagem mas não abre dá 422 no avatar', function (): void {
+    $broken = substr(UploadedFile::fake()->image('quebrada.jpg', 300, 300)->getContent(), 0, 200);
+
+    $this->actingAs($this->student)->post('/api/account/avatar', ['avatar' => UploadedFile::fake()->createWithContent('quebrada.jpg', $broken)], ['Accept' => 'application/json'])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.avatar.0.rule', 'invalid');
+    expect($this->student->refresh()->avatar_path)->toBeNull();
 });
 
 it('só aceita imagem JPEG, PNG ou WebP de até 5 MB', function (UploadedFile $file): void {
