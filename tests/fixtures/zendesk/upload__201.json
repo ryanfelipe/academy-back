@@ -1,0 +1,46 @@
+{
+    "_meta": {
+        "operation": "upload__201",
+        "source": "especificação oficial",
+        "url": "https://developer.zendesk.com/zendesk/oas.yaml",
+        "sha256": "bcb1eebef79561851d1a7ee3ebe34e03007c2783228a3adc040cf038e60f45c4",
+        "captured_at": "2026-12-09",
+        "how": "Exemplo literal da resposta 201 do UploadFiles (POST /api/v2/uploads) na especificação OpenAPI do Zendesk. Recapturar do real quando a conta for cadastrada no admin."
+    },
+    "http_status": 201,
+    "body": {
+        "upload": {
+            "attachment": {
+                "content_type": "image/png",
+                "content_url": "https://company.zendesk.com/attachments/token/tyBq1ms40dFaHefSIigxZpwGg/?name=crash.png",
+                "deleted": false,
+                "file_name": "crash.png",
+                "height": 62,
+                "id": 1503729607981,
+                "inline": false,
+                "mapped_content_url": "https://company.zendesk.com/attachments/token/tyBq1ms40dFaHefSIigxZpwGg/?name=crash.png",
+                "size": 5172,
+                "thumbnails": [],
+                "url": "https://company.zendesk.com/api/v2/attachments/1503729607981",
+                "width": 80
+            },
+            "attachments": [
+                {
+                    "content_type": "image/png",
+                    "content_url": "https://company.zendesk.com/attachments/token/tyBq1ms40dFaHefSIigxZpwGg/?name=crash.png",
+                    "deleted": false,
+                    "file_name": "crash.png",
+                    "height": 62,
+                    "id": 1503729607981,
+                    "inline": false,
+                    "mapped_content_url": "https://company.zendesk.com/attachments/token/tyBq1ms40dFaHefSIigxZpwGg/?name=crash.png",
+                    "size": 5172,
+                    "thumbnails": [],
+                    "url": "https://company.zendesk.com/api/v2/attachments/1503729607981",
+                    "width": 80
+                }
+            ],
+            "token": "LXJdriewLBP8JrtzzkN7Ne4k6"
+        }
+    }
+}

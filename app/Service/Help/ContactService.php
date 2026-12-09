@@ -5,22 +5,20 @@ declare(strict_types=1);
 namespace App\Service\Help;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
 
 /**
- * O Fale Conosco do aluno. No legado virava chamado no Zendesk; aqui o destino
- * ainda não foi escolhido (Ryan, 2026-12-08: "depois eu falo com vc onde vamos
- * plugar", `docs/perguntas.md`). Até lá a mensagem fica só no log, com quem
- * mandou.
+ * O Fale Conosco do aluno: abre um chamado no Zendesk em nome dele, como no
+ * academy antigo (`MinhaContaController::submitFaleConosco`), com o mesmo
+ * assunto (Ryan, 2026-12-09: o Zendesk continua; P-035 respondida).
  */
 final class ContactService
 {
+    private const SUBJECT = 'FALE CONOSCO ACADEMY';
+
+    public function __construct(private readonly ZendeskService $zendesk) {}
+
     public function send(User $student, string $message): void
     {
-        Log::info('Fale Conosco do Academy (destino ainda não definido).', [
-            'user_id' => $student->id,
-            'email' => $student->email,
-            'message' => $message,
-        ]);
+        $this->zendesk->openTicket($student, self::SUBJECT, $message);
     }
 }

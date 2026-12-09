@@ -34,6 +34,7 @@ enum ApiErrorCode: string
     case NoActiveEnrollment = 'NO_ACTIVE_ENROLLMENT';
     case EnrollmentExpired = 'ENROLLMENT_EXPIRED';
     case LessonLocked = 'LESSON_LOCKED';
+    case ContactUnavailable = 'CONTACT_UNAVAILABLE';
 
     public function status(): int
     {
@@ -47,6 +48,7 @@ enum ApiErrorCode: string
             self::ValidationFailed => 422,
             self::TooManyRequests => 429,
             self::InternalError => 500,
+            self::ContactUnavailable => 503,
         };
     }
 
@@ -84,6 +86,7 @@ enum ApiErrorCode: string
             self::NoActiveEnrollment => 'Only students with an active enrollment can sign in.',
             self::EnrollmentExpired => 'Your access to this course has expired.',
             self::LessonLocked => 'This lesson unlocks after you finish the previous module.',
+            self::ContactUnavailable => 'Contact service unavailable. Try again.',
         };
     }
 }

@@ -101,6 +101,21 @@ function createPasswordResetTokensTable(): void
     });
 }
 
+/** As integrações de cada loja (`site_integrations` do sistemb-back): o Zendesk e outros. */
+function createSiteIntegrationsTable(): void
+{
+    Schema::create('site_integrations', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('site_id');
+        $table->string('integration', 20);
+        $table->text('credentials')->nullable();
+        $table->unsignedBigInteger('updated_by')->nullable();
+        $table->timestamps();
+
+        $table->unique(['site_id', 'integration']);
+    });
+}
+
 /** A fila do banco compartilhado (a mesma `jobs` do sistemb-back). */
 function createJobsTable(): void
 {

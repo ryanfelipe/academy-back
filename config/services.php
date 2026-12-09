@@ -49,6 +49,13 @@ return [
         'api_secret' => env('VDOCIPHER_API_SECRET'),
     ],
 
+    // A chave das credenciais que o admin cadastra (Integrações: o Zendesk do Fale
+    // Conosco e do Pedir Suporte). A mesma do store-back e do sistemb-back: o
+    // sistemb-back grava cifrado com ela, e aqui só se lê.
+    'payment_credentials' => [
+        'key' => env('PAYMENT_CREDENTIALS_KEY'),
+    ],
+
     // O endereço do academy-front do mesmo ambiente (`docs/dominios.md` da raiz): vai
     // no QR do certificado, que leva à página pública de verificação. O padrão é o do
     // local (o mesmo nome do sistemb-back, que o usa no link de login).
