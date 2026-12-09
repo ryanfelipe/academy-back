@@ -51,9 +51,10 @@ return [
 
     // A chave das credenciais que o admin cadastra (Integrações: o Zendesk do Fale
     // Conosco e do Pedir Suporte). A mesma do store-back e do sistemb-back: o
-    // sistemb-back grava cifrado com ela, e aqui só se lê.
-    'payment_credentials' => [
-        'key' => env('PAYMENT_CREDENTIALS_KEY'),
+    // sistemb-back grava cifrado com ela, e aqui só se lê. Era
+    // PAYMENT_CREDENTIALS_KEY até 2026-12-09.
+    'credentials_encryption' => [
+        'key' => env('CREDENTIALS_ENCRYPTION_KEY'),
     ],
 
     // O endereço do academy-front do mesmo ambiente (`docs/dominios.md` da raiz): vai

@@ -30,7 +30,7 @@
         <env name="STORAGE_IMAGES_URL" value="https://images.test" force="true"/>
         <env name="STORAGE_ACADEMY_PUBLIC_URL" value="https://academy-public.test" force="true"/>
         <env name="VDOCIPHER_API_SECRET" value="segredo-de-teste" force="true"/>
-        <env name="PAYMENT_CREDENTIALS_KEY" value="base64:Y2hhdmUtZGUtdGVzdGUtZGFzLWNyZWRlbmNpYWlzISE=" force="true"/>
+        <env name="CREDENTIALS_ENCRYPTION_KEY" value="base64:Y2hhdmUtZGUtdGVzdGUtZGFzLWNyZWRlbmNpYWlzISE=" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

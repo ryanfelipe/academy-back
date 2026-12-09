@@ -14,8 +14,8 @@ use RuntimeException;
  * (`['url' => ..., 'api_token' => ...]`), na coluna é um texto criptografado
  * (AES-256-CBC, o `Encrypter` do Laravel).
  *
- * Usa a chave própria `PAYMENT_CREDENTIALS_KEY` (config
- * `services.payment_credentials.key`), e não a APP_KEY: quem grava é o
+ * Usa a chave própria `CREDENTIALS_ENCRYPTION_KEY` (config
+ * `services.credentials_encryption.key`), e não a APP_KEY: quem grava é o
  * sistemb-back (admin, módulo Integrações), e cada API tem a sua APP_KEY. Cópia
  * do cast do store-back e do sistemb-back; aqui só se lê.
  *
@@ -53,10 +53,10 @@ final class EncryptedCredentials implements CastsAttributes
 
     private static function encrypter(): Encrypter
     {
-        $key = (string) config('services.payment_credentials.key');
+        $key = (string) config('services.credentials_encryption.key');
 
         if ($key === '') {
-            throw new RuntimeException('PAYMENT_CREDENTIALS_KEY não configurada: as credenciais das integrações não podem ser lidas.');
+            throw new RuntimeException('CREDENTIALS_ENCRYPTION_KEY não configurada: as credenciais das integrações não podem ser lidas.');
         }
 
         if (str_starts_with($key, 'base64:')) {
