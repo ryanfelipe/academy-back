@@ -82,6 +82,34 @@ it('sem matrícula ativa é 403 NO_ACTIVE_ENROLLMENT e não fica logado', functi
     'cancelada e interrompida' => [EnrollmentStatus::Canceled, EnrollmentStatus::Interrupted],
 ]);
 
+it('conta bloqueada é 403 ACCOUNT_BLOCKED, sem o motivo, e não fica logado (CLA-08)', function (): void {
+    $student = makeCustomer(['is_blocked' => true, 'blocked_reason' => 'Chargeback']);
+    enroll($student);
+
+    $this->postJson('/api/auth/login', ['email' => $student->email, 'password' => 'segredo123'])
+        ->assertForbidden()
+        ->assertExactJson(['code' => 'ACCOUNT_BLOCKED', 'message' => 'This account is blocked.']);
+    $this->assertGuest('web');
+
+    // Senha errada segue 401: não revela o bloqueio.
+    $this->postJson('/api/auth/login', ['email' => $student->email, 'password' => 'outra-senha'])
+        ->assertUnauthorized()
+        ->assertJsonPath('code', 'INVALID_CREDENTIALS');
+});
+
+it('bloqueado com a sessão aberta: a próxima chamada dá 403 ACCOUNT_BLOCKED e a sessão cai (CLA-08)', function (): void {
+    $student = makeCustomer();
+    enroll($student);
+    $this->postJson('/api/auth/login', ['email' => $student->email, 'password' => 'segredo123'])->assertOk();
+
+    // A equipe bloqueia no sistemb. O guard da próxima requisição relê o aluno do banco.
+    $student->forceFill(['is_blocked' => true])->save();
+    $this->app['auth']->forgetGuards();
+
+    $this->getJson('/api/auth/me')->assertForbidden()->assertJsonPath('code', 'ACCOUNT_BLOCKED');
+    $this->assertGuest('web');
+});
+
 it('senha errada é 401 INVALID_CREDENTIALS', function (): void {
     $student = makeCustomer();
     enroll($student);

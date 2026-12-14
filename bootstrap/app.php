@@ -2,6 +2,7 @@
 
 use App\Enums\ApiErrorCode;
 use App\Exceptions\ApiException;
+use App\Http\Middleware\EnsureAccountNotBlocked;
 use App\Http\Resources\ApiErrorResource;
 use App\Http\Resources\ValidationErrorResource;
 use Illuminate\Auth\AuthenticationException;
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // API sem página de login: rota com `auth` sem login dá 401, não 500
         // "Route [login] not defined".
         $middleware->redirectGuestsTo(fn (): ?string => null);
+
+        // Conta bloqueada pela equipe perde a sessão na próxima chamada (CLA-08).
+        $middleware->alias(['not-blocked' => EnsureAccountNotBlocked::class]);
 
         // Sem CORS (Ryan, 2026-12-05): o academy-front chama a API no `/api` do
         // próprio endereço, então nenhum navegador chama de outra origem. Sem o

@@ -35,6 +35,8 @@ final class StudentAuthService
             throw new ApiException(ApiErrorCode::InvalidCredentials);
         }
 
+        $this->ensureNotBlocked($user);
+
         if (! $this->canSignIn($user)) {
             throw new ApiException(ApiErrorCode::NoActiveEnrollment);
         }
@@ -71,6 +73,7 @@ final class StudentAuthService
 
         $link = LoginLink::query()->where('code_hash', $codeHash)->firstOrFail();
         $user = User::query()->findOrFail($link->user_id);
+        $this->ensureNotBlocked($user);
 
         if (! $this->canSignIn($user)) {
             throw new ApiException(ApiErrorCode::NoActiveEnrollment);
@@ -90,6 +93,18 @@ final class StudentAuthService
     public function profile(User $user): User
     {
         return $user;
+    }
+
+    /**
+     * Conta bloqueada pela equipe não entra (Ryan, 2026-12-13, CLA-08): 403
+     * `ACCOUNT_BLOCKED`, sem o motivo. Depois da senha (a errada segue 401) e antes
+     * da matrícula. Quem já está logado sai pelo middleware `not-blocked`.
+     */
+    private function ensureNotBlocked(User $user): void
+    {
+        if ($user->is_blocked) {
+            throw new ApiException(ApiErrorCode::AccountBlocked);
+        }
     }
 
     /** Pode entrar no Academy: tem pelo menos uma matrícula `active`, no prazo ou vencida. */

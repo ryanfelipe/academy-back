@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Route;
 /*
  * A API do aluno. O prefixo `/api` e o grupo `web` (cookie, sessão e CSRF) vêm
  * do bootstrap/app.php. `auth.session` derruba a sessão quando a senha da
- * conta muda (aqui ou na loja).
+ * conta muda (aqui ou na loja); `not-blocked` derruba a da conta que a equipe
+ * bloqueou (CLA-08).
  */
 
 Route::controller(AuthController::class)->prefix('auth')->group(function (): void {
@@ -24,7 +25,7 @@ Route::controller(AuthController::class)->prefix('auth')->group(function (): voi
     Route::post('/login-link', 'loginWithLink')->middleware('throttle:6,1');
     Route::post('/forgot-password', 'forgotPassword')->middleware('throttle:6,1');
 
-    Route::middleware(['auth', 'auth.session'])->group(function (): void {
+    Route::middleware(['auth', 'auth.session', 'not-blocked'])->group(function (): void {
         Route::post('/logout', 'logout');
         Route::get('/me', 'me');
     });
@@ -34,13 +35,13 @@ Route::controller(CertificateController::class)->prefix('certificates')->group(f
     // A verificação pública do certificado (o QR do PDF leva a ela): sem login, com limite de tentativas.
     Route::get('/{code}', 'show')->middleware('throttle:20,1');
 
-    Route::middleware(['auth', 'auth.session'])->group(function (): void {
+    Route::middleware(['auth', 'auth.session', 'not-blocked'])->group(function (): void {
         Route::get('/', 'index');
         Route::get('/{code}/pdf', 'downloadPdf');
     });
 });
 
-Route::middleware(['auth', 'auth.session'])->group(function (): void {
+Route::middleware(['auth', 'auth.session', 'not-blocked'])->group(function (): void {
     Route::controller(HomeController::class)->prefix('home')->group(function (): void {
         Route::get('/', 'show');
     });

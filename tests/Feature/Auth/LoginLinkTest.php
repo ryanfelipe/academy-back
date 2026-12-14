@@ -98,6 +98,17 @@ it('sem matrícula ativa é 403 NO_ACTIVE_ENROLLMENT, como no login, e o código
     'só interrompida' => [EnrollmentStatus::Interrupted],
 ]);
 
+it('conta bloqueada é 403 ACCOUNT_BLOCKED, como no login, e não fica logado (CLA-08)', function (): void {
+    $student = makeCustomer(['is_blocked' => true]);
+    enroll($student);
+
+    $this->postJson('/api/auth/login-link', ['code' => insertLoginLink($student)])
+        ->assertForbidden()
+        ->assertJsonPath('code', 'ACCOUNT_BLOCKED');
+
+    $this->assertGuest('web');
+});
+
 it('a matrícula ativa vencida entra, como no login', function (): void {
     $student = makeCustomer();
     enroll($student, expiresAt: now()->subMonth()->toDateTimeString());

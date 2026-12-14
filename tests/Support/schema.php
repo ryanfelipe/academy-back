@@ -40,6 +40,8 @@ function createUsersTable(): void
         $table->timestamp('email_verified_at')->nullable();
         $table->string('password')->nullable();
         $table->string('legacy_password')->nullable();
+        $table->boolean('is_blocked')->default(false);
+        $table->text('blocked_reason')->nullable();
         $table->rememberToken();
         $table->unsignedBigInteger('origin_site_id')->default(1);
         $table->boolean('has_substore')->default(false);
