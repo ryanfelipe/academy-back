@@ -195,6 +195,7 @@ function createCoursesTable(): void
         $table->string('slug')->unique();
         $table->text('description')->nullable();
         $table->string('instructor_name')->nullable();
+        $table->unsignedBigInteger('seller_id')->nullable();
         $table->string('thumbnail')->nullable();
         $table->string('card_image')->nullable();
         $table->string('enrollment_url')->nullable();
